@@ -1,9 +1,10 @@
+import hashlib
 import json
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-df = pd.read_csv("data/precision_agriculture_dataset.csv")
+df = pd.read_csv("Data/precision_agriculture_dataset.csv")
 target = "environmental_condition"
 
 # Add permanent row_id before any other step
@@ -58,10 +59,10 @@ out_of_range_total = sum(
 # Save cleaned dataset and metadata
 clean_cols = ["row_id", "timestamp", target] + predictor_cols
 data_clean = df[clean_cols].copy()
-data_clean.to_csv("data/data_clean.csv", index=False)
+data_clean.to_csv("Data/data_clean.csv", index=False)
 
 data_metadata = df[["row_id"] + metadata_cols].copy()
-data_metadata.to_csv("data/data_metadata.csv", index=False)
+data_metadata.to_csv("Data/data_metadata.csv", index=False)
 
 # Log cleaning decisions
 decisions = [
@@ -99,10 +100,10 @@ decisions = [
     },
     {
         "rule": "metadata columns separated",
-        "column": "timestamp, latitude, longitude, sensor_node_id, field_zone",
+        "column": "latitude, longitude, sensor_node_id, field_zone",
         "action": "metadata only",
         "reason": "IDs and location/time context, not sensor features.",
-        "evidence": f"{len(metadata_cols) + 1} columns stored in data/data_metadata.csv.",
+        "evidence": f"{len(metadata_cols)} columns + row_id stored in Data/data_metadata.csv; timestamp kept in data_clean.csv.",
         "fixed_or_learned": "fixed",
     },
     {
@@ -118,11 +119,14 @@ pd.DataFrame(decisions).to_csv("Results/Tables/cleaning_decisions.csv", index=Fa
 
 # Save dataset manifest
 manifest = {
-    "source": "data/precision_agriculture_dataset.csv",
+    "source": "Data/precision_agriculture_dataset.csv",
+    "source_version_sha256": hashlib.sha256(open("Data/precision_agriculture_dataset.csv", "rb").read()).hexdigest(),
     "script": "src/03_clean.py",
+    "script_version": "1.1",
     "n_rows": n_rows,
     "n_columns_input": int(df.shape[1]),
     "n_columns_clean": len(clean_cols),
+    "columns": clean_cols,
     "target": target,
     "row_id": "1..n assigned in original row order",
     "timestamp_frequency_min": freq_min,
@@ -132,7 +136,7 @@ manifest = {
     "predictor_columns": predictor_cols,
     "cleaning_decisions_file": "Results/Tables/cleaning_decisions.csv",
 }
-with open("data/dataset_manifest.json", "w") as f:
+with open("Data/dataset_manifest.json", "w") as f:
     json.dump(manifest, f, indent=2)
 
 # Summary stats for numeric predictors
@@ -142,7 +146,7 @@ stats["skewness"] = data_clean[numeric_cols].skew()
 stats["kurtosis"] = data_clean[numeric_cols].kurtosis()
 stats["missing_count"] = data_clean[numeric_cols].isna().sum()
 stats = stats.reset_index().rename(columns={"index": "column"})
-stats.to_csv("data/Exploratory_Data.csv", index=False)
+stats.to_csv("Data/Exploratory_Data.csv", index=False)
 
 # Plot class distribution
 class_counts = df[target].value_counts().sort_index()

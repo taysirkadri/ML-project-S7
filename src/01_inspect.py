@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 
 # Load raw dataset (run from project root)
-df = pd.read_csv("data/precision_agriculture_dataset.csv")
+df = pd.read_csv("Data/precision_agriculture_dataset.csv")
 target = "environmental_condition"
 
 n_rows, n_cols = df.shape
@@ -18,9 +18,8 @@ class_dist = pd.DataFrame({
     "percentage": (100 * class_counts.values / n_rows).round(2),
 })
 
-# Missing values
+# Missing values (all columns, including those with 0)
 missing = df.isna().sum()
-missing = missing[missing > 0].sort_values(ascending=False)
 missing_report = pd.DataFrame({
     "column": missing.index,
     "missing_count": missing.values,
@@ -100,7 +99,6 @@ for _, row in dtypes.iterrows():
 for _, row in class_dist.iterrows():
     report_rows.append({"check": "target_distribution", "item": row["class"], "value": row["count"], "details": f"{row['percentage']:.2f}%"})
 
-# Missing values
 for _, row in missing_report.iterrows():
     report_rows.append({"check": "missing_values", "item": row["column"], "value": row["missing_count"], "details": f"{row['missing_percentage']:.2f}%"})
 

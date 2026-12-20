@@ -3,5 +3,5 @@ irrigation_status reveals target,irrigation_status,remove from predictors,"Irrig
 irrigation_amount_l reveals target,irrigation_amount_l,remove from predictors,Directly reflects irrigation_status (target leakage).,dominant-class acc = 0.6627; > 0 iff Dry_Stress.,fixed
 water_flow_rate_l_min reveals target,water_flow_rate_l_min,remove from predictors,Directly reflects irrigation_status (target leakage).,dominant-class acc = 0.6627; > 0 iff Dry_Stress.,fixed
 soil_moisture_pct retained,soil_moisture_pct,keep,"Raw sensor reading behind the Dry_Stress threshold, not a post-label action.",Dry_Stress == (soil_moisture_pct <= 35) for 15000/15000 rows.,fixed
-metadata columns separated,"timestamp, latitude, longitude, sensor_node_id, field_zone",metadata only,"IDs and location/time context, not sensor features.",5 columns stored in data/data_metadata.csv.,fixed
+metadata columns separated,"latitude, longitude, sensor_node_id, field_zone",metadata only,"IDs and location/time context, not sensor features.",4 columns + row_id stored in Data/data_metadata.csv; timestamp kept in data_clean.csv.,fixed
 no rows dropped,all,none,"Missing=0, dup_rows=0, dup_ts=0, out_of_range=0.",Kept all 15000 rows.,fixed

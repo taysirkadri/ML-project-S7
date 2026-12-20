@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-df = pd.read_csv("data/data_clean.csv")
+df = pd.read_csv("Data/data_clean.csv")
 
 numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
 numeric_cols = [c for c in numeric_cols if c != "row_id"]

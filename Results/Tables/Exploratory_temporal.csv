@@ -1,0 +1,82 @@
+section,variable,item,value,p_value,lag,interpretation
+time_axis,timestamp,n_timestamps,15000,,,
+time_axis,timestamp,min,2024-01-01 00:00:00,,,
+time_axis,timestamp,max,2024-11-08 11:30:00,,,
+time_axis,timestamp,chronological_in_original_order,True,,,
+time_axis,timestamp,duplicate_timestamps,0,,,
+time_axis,timestamp,observed_intervals_min,30min x14999,,,
+time_axis,timestamp,irregular_gaps,0,,,
+time_axis,timestamp,missing_intervals,0,,,
+time_axis,timestamp,regular_30min,True,,,"True means every consecutive step is exactly 30 min, so 48 rows = 24 h."
+time_axis,timestamp,days_with_fewer_than_48_obs,1,,,2024-11-08=24
+stationarity,air_temperature_c,ADF,-23.2769,0.0,42.0,p<0.05: reject unit root (stationary)
+stationarity,air_temperature_c,KPSS,0.016,0.1,67.0,p>=0.05: level stationarity not rejected
+autocorrelation,air_temperature_c,Ljung-Box,258048.13,0.0,48.0,lag-1 autocorr=0.837; p<0.05: autocorrelated (not white noise)
+stationarity,relative_humidity_pct,ADF,-23.4423,0.0,42.0,p<0.05: reject unit root (stationary)
+stationarity,relative_humidity_pct,KPSS,0.0423,0.1,66.0,p>=0.05: level stationarity not rejected
+autocorrelation,relative_humidity_pct,Ljung-Box,171555.6,0.0,48.0,lag-1 autocorr=0.682; p<0.05: autocorrelated (not white noise)
+stationarity,soil_temperature_c,ADF,-22.4261,0.0,42.0,p<0.05: reject unit root (stationary)
+stationarity,soil_temperature_c,KPSS,0.0281,0.1,67.0,p>=0.05: level stationarity not rejected
+autocorrelation,soil_temperature_c,Ljung-Box,221801.37,0.0,48.0,lag-1 autocorr=0.777; p<0.05: autocorrelated (not white noise)
+stationarity,soil_moisture_pct,ADF,-123.1231,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,soil_moisture_pct,KPSS,0.095,0.1,9.0,p>=0.05: level stationarity not rejected
+autocorrelation,soil_moisture_pct,Ljung-Box,49.92,0.3969,48.0,lag-1 autocorr=-0.005; p>=0.05: no evidence of autocorrelation
+stationarity,soil_ph,ADF,-122.2559,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,soil_ph,KPSS,0.1537,0.1,12.0,p>=0.05: level stationarity not rejected
+autocorrelation,soil_ph,Ljung-Box,42.34,0.7029,48.0,lag-1 autocorr=0.002; p>=0.05: no evidence of autocorrelation
+stationarity,soil_ec_ds_m,ADF,-122.4166,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,soil_ec_ds_m,KPSS,0.0622,0.1,13.0,p>=0.05: level stationarity not rejected
+autocorrelation,soil_ec_ds_m,Ljung-Box,48.09,0.4694,48.0,lag-1 autocorr=0.000; p>=0.05: no evidence of autocorrelation
+stationarity,nitrogen_mg_kg,ADF,-121.8689,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,nitrogen_mg_kg,KPSS,0.0862,0.1,16.0,p>=0.05: level stationarity not rejected
+autocorrelation,nitrogen_mg_kg,Ljung-Box,69.03,0.025,48.0,lag-1 autocorr=0.005; p<0.05: autocorrelated (not white noise)
+stationarity,phosphorus_mg_kg,ADF,-121.8751,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,phosphorus_mg_kg,KPSS,0.1107,0.1,4.0,p>=0.05: level stationarity not rejected
+autocorrelation,phosphorus_mg_kg,Ljung-Box,51.37,0.343,48.0,lag-1 autocorr=0.005; p>=0.05: no evidence of autocorrelation
+stationarity,potassium_mg_kg,ADF,-123.0121,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,potassium_mg_kg,KPSS,0.1392,0.1,6.0,p>=0.05: level stationarity not rejected
+autocorrelation,potassium_mg_kg,Ljung-Box,36.8,0.8803,48.0,lag-1 autocorr=-0.005; p>=0.05: no evidence of autocorrelation
+stationarity,atmospheric_pressure_hpa,ADF,-123.2293,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,atmospheric_pressure_hpa,KPSS,0.1719,0.1,3.0,p>=0.05: level stationarity not rejected
+autocorrelation,atmospheric_pressure_hpa,Ljung-Box,46.52,0.5338,48.0,lag-1 autocorr=-0.006; p>=0.05: no evidence of autocorrelation
+stationarity,solar_radiation_w_m2,ADF,-33.0823,0.0,42.0,p<0.05: reject unit root (stationary)
+stationarity,solar_radiation_w_m2,KPSS,0.0025,0.1,64.0,p>=0.05: level stationarity not rejected
+autocorrelation,solar_radiation_w_m2,Ljung-Box,230329.78,0.0,48.0,lag-1 autocorr=0.921; p<0.05: autocorrelated (not white noise)
+stationarity,light_intensity_lux,ADF,-32.4412,0.0,42.0,p<0.05: reject unit root (stationary)
+stationarity,light_intensity_lux,KPSS,0.0043,0.1,64.0,p>=0.05: level stationarity not rejected
+autocorrelation,light_intensity_lux,Ljung-Box,220756.82,0.0,48.0,lag-1 autocorr=0.902; p<0.05: autocorrelated (not white noise)
+stationarity,wind_speed_m_s,ADF,-121.4537,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,wind_speed_m_s,KPSS,0.0919,0.1,10.0,p>=0.05: level stationarity not rejected
+autocorrelation,wind_speed_m_s,Ljung-Box,43.61,0.6533,48.0,lag-1 autocorr=0.008; p>=0.05: no evidence of autocorrelation
+stationarity,wind_direction_deg,ADF,-122.7719,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,wind_direction_deg,KPSS,0.1613,0.1,7.0,p>=0.05: level stationarity not rejected
+autocorrelation,wind_direction_deg,Ljung-Box,50.98,0.3572,48.0,lag-1 autocorr=-0.003; p>=0.05: no evidence of autocorrelation
+stationarity,rainfall_mm,ADF,-121.8037,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,rainfall_mm,KPSS,0.055,0.1,17.0,p>=0.05: level stationarity not rejected
+autocorrelation,rainfall_mm,Ljung-Box,48.43,0.4553,48.0,lag-1 autocorr=0.005; p>=0.05: no evidence of autocorrelation
+stationarity,leaf_wetness_pct,ADF,-23.6439,0.0,42.0,p<0.05: reject unit root (stationary)
+stationarity,leaf_wetness_pct,KPSS,0.0643,0.1,60.0,p>=0.05: level stationarity not rejected
+autocorrelation,leaf_wetness_pct,Ljung-Box,29255.46,0.0,48.0,lag-1 autocorr=0.280; p<0.05: autocorrelated (not white noise)
+stationarity,co2_ppm,ADF,-121.3795,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,co2_ppm,KPSS,0.0493,0.1,10.0,p>=0.05: level stationarity not rejected
+autocorrelation,co2_ppm,Ljung-Box,65.07,0.0509,48.0,lag-1 autocorr=0.009; p>=0.05: no evidence of autocorrelation
+stationarity,evapotranspiration_mm,ADF,-32.8829,0.0,42.0,p<0.05: reject unit root (stationary)
+stationarity,evapotranspiration_mm,KPSS,0.0031,0.1,66.0,p>=0.05: level stationarity not rejected
+autocorrelation,evapotranspiration_mm,Ljung-Box,284214.65,0.0,48.0,lag-1 autocorr=0.936; p<0.05: autocorrelated (not white noise)
+stationarity,battery_level_pct,ADF,-122.8858,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,battery_level_pct,KPSS,0.1277,0.1,11.0,p>=0.05: level stationarity not rejected
+autocorrelation,battery_level_pct,Ljung-Box,50.22,0.3856,48.0,lag-1 autocorr=-0.003; p>=0.05: no evidence of autocorrelation
+stationarity,signal_strength_dbm,ADF,-123.607,0.0,0.0,p<0.05: reject unit root (stationary)
+stationarity,signal_strength_dbm,KPSS,0.2649,0.1,17.0,p>=0.05: level stationarity not rejected
+autocorrelation,signal_strength_dbm,Ljung-Box,43.98,0.6382,48.0,lag-1 autocorr=-0.009; p>=0.05: no evidence of autocorrelation
+seasonality,air_temperature_c,hourly_mean_range,12.251,,,"peak hour 12, low hour 0"
+seasonality,relative_humidity_pct,hourly_mean_range,29.573,,,"peak hour 0, low hour 12"
+seasonality,solar_radiation_w_m2,hourly_mean_range,719.796,,,"peak hour 12, low hour 0"
+seasonality,soil_moisture_pct,hourly_mean_range,2.619,,,"peak hour 14, low hour 16"
+seasonality,environmental_condition,chi2_hour_vs_class,5953.07,0.0,,p<0.05: class mix depends on hour of day
+drift,environmental_condition,chi2_month_vs_class,36.52,0.6276,,p>=0.05: no evidence of drift across months; a test on the past does not prove the future will behave the same
+drift,environmental_condition,share_Adverse_min_max,0.200-0.237,,,
+drift,environmental_condition,share_Dry_Stress_min_max,0.215-0.258,,,
+drift,environmental_condition,share_Heat_Stress_min_max,0.032-0.047,,,
+drift,environmental_condition,share_High_Humidity_min_max,0.067-0.078,,,
+drift,environmental_condition,share_Optimal_min_max,0.401-0.442,,,

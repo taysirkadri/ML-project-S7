@@ -1,7 +1,7 @@
 import pandas as pd
 
-df = pd.read_csv("data/data_clean.csv")
-md = pd.read_csv("data/data_metadata.csv")
+df = pd.read_csv("Data/data_clean.csv")
+md = pd.read_csv("Data/data_metadata.csv")
 target = "environmental_condition"
 
 m = df.merge(md, on="row_id", how="left")
@@ -34,6 +34,18 @@ zone_bounds = m.groupby("field_zone").agg(
     lon_max=("longitude", "max"),
 )
 
+# Count other groups whose lat/lon bounding box overlaps this group's box
+def n_overlaps(col):
+    b = m.groupby(col).agg(a=("latitude", "min"), b=("latitude", "max"), c=("longitude", "min"), d=("longitude", "max"))
+    out = {}
+    for g, r in b.iterrows():
+        o = b[(b.index != g) & (b["a"] <= r["b"]) & (b["b"] >= r["a"]) & (b["c"] <= r["d"]) & (b["d"] >= r["c"])]
+        out[g] = len(o)
+    return out
+
+sensor_overlap = n_overlaps("sensor_node_id")
+zone_overlap = n_overlaps("field_zone")
+
 # Build diagnostic table for sensors and zones
 rows = []
 for sensor, g in m.groupby("sensor_node_id"):
@@ -46,6 +58,8 @@ for sensor, g in m.groupby("sensor_node_id"):
         "n_distinct_latitude": int(g["latitude"].nunique()),
         "n_distinct_longitude": int(g["longitude"].nunique()),
         "coordinate_stability": "stable" if stable else "unstable",
+        "sensor_to_zone_mapping": ";".join(sorted(g["field_zone"].unique())),
+        "n_overlapping_groups": sensor_overlap[sensor],
         "lat_min": round(float(g["latitude"].min()), 6),
         "lat_max": round(float(g["latitude"].max()), 6),
         "lon_min": round(float(g["longitude"].min()), 6),
@@ -60,7 +74,9 @@ for zone, g in m.groupby("field_zone"):
         "n_zones": 1,
         "n_distinct_latitude": int(g["latitude"].nunique()),
         "n_distinct_longitude": int(g["longitude"].nunique()),
-        "coordinate_stability": "unstable",
+        "coordinate_stability": "stable" if g["latitude"].nunique() == 1 and g["longitude"].nunique() == 1 else "unstable",
+        "sensor_to_zone_mapping": f"{g['sensor_node_id'].nunique()} sensors",
+        "n_overlapping_groups": zone_overlap[zone],
         "lat_min": round(float(g["latitude"].min()), 6),
         "lat_max": round(float(g["latitude"].max()), 6),
         "lon_min": round(float(g["longitude"].min()), 6),
@@ -81,9 +97,10 @@ decision = f"""# Spatial GroupKFold Decision
 Checked {n_rows} rows across {n_sensors} sensors and {n_zones} zones.
 
 ## Findings
-- Every zone has all {n_sensors} sensors ({sensors_per_zone.tolist()}) and every sensor appears in all {n_zones} zones ({sorted(zones_per_sensor.unique())}).
+- Every zone has all {n_sensors} sensors ({sensors_per_zone.tolist()}) and every sensor appears in all {n_zones} zones ({sorted(int(v) for v in zones_per_sensor.unique())}).
 - Coordinates are not fixed per sensor: each sensor has {int(coord['n_lat'].min())} to {int(coord['n_lat'].max())} different latitudes across {int(coord['n_rows'].min())} to {int(coord['n_rows'].max())} rows.
 - All zones overlap in the same lat/lon box (lat {zone_bounds['lat_min'].min():.4f} to {zone_bounds['lat_max'].max():.4f}, lon {zone_bounds['lon_min'].min():.4f} to {zone_bounds['lon_max'].max():.4f}).
+- Each sensor's coordinate box overlaps {min(sensor_overlap.values())} to {max(sensor_overlap.values())} of the other {n_sensors - 1} sensors; each zone overlaps {min(zone_overlap.values())} to {max(zone_overlap.values())} of the other {n_zones - 1} zones.
 - Consecutive rows rarely keep the same ID: same sensor = {same_sensor}/{n_rows - 1} (random chance ~{round((n_rows - 1) / n_sensors)}), same zone = {same_zone}/{n_rows - 1} (random chance ~{round((n_rows - 1) / n_zones)}).
 - Median majority-class share per sensor is {median_purity:.4f} vs global {majority_class:.4f}.
 

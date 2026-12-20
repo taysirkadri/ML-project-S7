@@ -4,7 +4,7 @@ from sklearn.tree import DecisionTreeClassifier, export_text
 from sklearn.model_selection import cross_val_score, cross_val_predict
 from sklearn.metrics import confusion_matrix, accuracy_score
 
-df = pd.read_csv("data/precision_agriculture_dataset.csv")
+df = pd.read_csv("Data/precision_agriculture_dataset.csv")
 target = "environmental_condition"
 labels = sorted(df[target].unique())
 seed = 42
