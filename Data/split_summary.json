@@ -1,0 +1,30 @@
+{
+  "rule": "sort by timestamp; test = last 15% of rows; gap = 48 rows before test; dev = the rest",
+  "test_fraction": 0.15,
+  "gap_size": 48,
+  "n_rows": 15000,
+  "date_boundaries": {
+    "dev": {
+      "start": "2024-01-01T00:00:00",
+      "end": "2024-09-21T14:30:00",
+      "n_rows": 12702
+    },
+    "gap": {
+      "start": "2024-09-21T15:00:00",
+      "end": "2024-09-22T14:30:00",
+      "n_rows": 48
+    },
+    "test": {
+      "start": "2024-09-22T15:00:00",
+      "end": "2024-11-08T11:30:00",
+      "n_rows": 2250
+    }
+  },
+  "row_counts": {
+    "dev": 12702,
+    "gap": 48,
+    "test": 2250
+  },
+  "dataset_sha256": "bf5f9dccde682d388b3eeab0d95c91538bbb4e8764df0764d72ad52574857d87",
+  "dataset_sha256_source": "Data/dataset_manifest.json (source_version_sha256)"
+}

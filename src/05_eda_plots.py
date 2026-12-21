@@ -16,6 +16,8 @@ for i, col in enumerate(numeric_cols):
     ax = axes[i]
     ax.hist(df[col].dropna(), bins=30, edgecolor="black", alpha=0.7)
     ax.set_title(col, fontsize=8)
+    ax.set_xlabel(col, fontsize=7)
+    ax.set_ylabel("Count", fontsize=7)
     ax.tick_params(labelsize=6)
 for j in range(len(numeric_cols), len(axes)):
     axes[j].set_visible(False)
@@ -30,6 +32,8 @@ for i, col in enumerate(numeric_cols):
     ax = axes[i]
     ax.boxplot(df[col].dropna(), vert=True, showfliers=False)
     ax.set_title(col, fontsize=8)
+    ax.set_xlabel(col, fontsize=7)
+    ax.set_ylabel("Value", fontsize=7)
     ax.tick_params(labelsize=6)
 for j in range(len(numeric_cols), len(axes)):
     axes[j].set_visible(False)

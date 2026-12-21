@@ -42,7 +42,7 @@ Run scripts from the project root in this exact order:
 project/
 ├── Data/
 │   ├── precision_agriculture_dataset.csv   # Raw dataset (read-only, unmodified)
-│   ├── data_clean.csv                      # Cleaned dataset (row_id, timestamp, target, 20 sensor features)
+│   ├── data_clean.csv                      # Cleaned dataset (row_id, timestamp, target, 23 predictors)
 │   ├── data_metadata.csv                   # Audit metadata (row_id, sensor_node_id, field_zone, lat, lon)
 │   ├── dataset_manifest.json               # Dataset schema, counts, and cleaning manifest
 │   └── Exploratory_Data.csv                # Numeric summary statistics (skew, kurtosis, quartiles)

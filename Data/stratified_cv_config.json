@@ -1,0 +1,8 @@
+{
+  "n_splits": 10,
+  "n_repeats": 3,
+  "random_state": 42,
+  "target": "environmental_condition",
+  "method": "RepeatedStratifiedKFold",
+  "n_dev_rows": 12702
+}

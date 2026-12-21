@@ -1,0 +1,7 @@
+feature_1,feature_2,pearson_r,spearman_r
+air_temperature_c,soil_temperature_c,0.9614300025048754,0.9626613092590992
+air_temperature_c,evapotranspiration_mm,0.9105388712131728,0.9448176323755901
+soil_temperature_c,evapotranspiration_mm,0.8767769277304645,0.9124241005958689
+solar_radiation_w_m2,light_intensity_lux,0.989516138233935,0.995829235918387
+solar_radiation_w_m2,evapotranspiration_mm,0.9733528778420316,0.9131673349862853
+light_intensity_lux,evapotranspiration_mm,0.9632089585471985,0.9095728568310664

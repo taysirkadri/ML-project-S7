@@ -1,0 +1,7 @@
+{
+  "n_splits": 5,
+  "gap": 48,
+  "method": "TimeSeriesSplit",
+  "target": "environmental_condition",
+  "n_dev_rows": 12702
+}
