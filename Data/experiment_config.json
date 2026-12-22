@@ -1,0 +1,98 @@
+{
+  "model_name": "LogisticRegression",
+  "model": "sklearn.linear_model.LogisticRegression",
+  "model_params": {
+    "max_iter": 2000,
+    "random_state": 42
+  },
+  "target": "environmental_condition",
+  "numeric_features": [
+    "air_temperature_c",
+    "relative_humidity_pct",
+    "soil_temperature_c",
+    "soil_moisture_pct",
+    "soil_ph",
+    "soil_ec_ds_m",
+    "nitrogen_mg_kg",
+    "phosphorus_mg_kg",
+    "potassium_mg_kg",
+    "atmospheric_pressure_hpa",
+    "solar_radiation_w_m2",
+    "light_intensity_lux",
+    "wind_speed_m_s",
+    "wind_direction_deg",
+    "rainfall_mm",
+    "leaf_wetness_pct",
+    "co2_ppm",
+    "evapotranspiration_mm",
+    "battery_level_pct",
+    "signal_strength_dbm"
+  ],
+  "categorical_features": [
+    "crop_type",
+    "growth_stage",
+    "sensor_status"
+  ],
+  "temporal_features": [
+    "hour_sin",
+    "hour_cos",
+    "air_temperature_c_lag_1",
+    "air_temperature_c_lag_2",
+    "air_temperature_c_roll_mean_3h",
+    "relative_humidity_pct_lag_1",
+    "relative_humidity_pct_lag_2",
+    "relative_humidity_pct_roll_mean_3h",
+    "soil_temperature_c_lag_1",
+    "soil_temperature_c_lag_2",
+    "soil_temperature_c_roll_mean_3h",
+    "solar_radiation_w_m2_lag_1",
+    "solar_radiation_w_m2_lag_2",
+    "solar_radiation_w_m2_roll_mean_3h",
+    "light_intensity_lux_lag_1",
+    "light_intensity_lux_lag_2",
+    "light_intensity_lux_roll_mean_3h",
+    "leaf_wetness_pct_lag_1",
+    "leaf_wetness_pct_lag_2",
+    "leaf_wetness_pct_roll_mean_3h",
+    "evapotranspiration_mm_lag_1",
+    "evapotranspiration_mm_lag_2",
+    "evapotranspiration_mm_roll_mean_3h"
+  ],
+  "experiments": {
+    "E1_C1_basic": {
+      "scaler": "standard",
+      "winsorize_1_99": false,
+      "temporal_features": false
+    },
+    "E3_C3_no_scaling": {
+      "scaler": null,
+      "winsorize_1_99": false,
+      "temporal_features": false
+    },
+    "E3_C3_robust_scaler": {
+      "scaler": "robust",
+      "winsorize_1_99": false,
+      "temporal_features": false
+    },
+    "E4_C4_winsorize_1_99": {
+      "scaler": "standard",
+      "winsorize_1_99": true,
+      "temporal_features": false
+    },
+    "E5_C5_temporal_features": {
+      "scaler": "standard",
+      "winsorize_1_99": false,
+      "temporal_features": true
+    }
+  },
+  "C1_reference": "median imputer + one-hot (handle_unknown=ignore) + StandardScaler on numeric",
+  "E2_skipped": "C2 imputation not run: data_clean.csv has 0 missing values (Results/Tables/data_quality_report.csv), so median/mean/KNN imputation give identical inputs",
+  "validation_strategies": {
+    "stratified_kfold": "Data/splits_stratified_5fold.csv (5 folds, seed 42)",
+    "time_series_split": "Data/splits_temporal.csv (5 folds, gap 48 rows excluded)",
+    "group_kfold_sensor": "Data/splits_spatial.csv, grouping=sensor_node_id (GroupKFold, 5 folds)",
+    "group_kfold_zone": "Data/splits_spatial.csv, grouping=field_zone (GroupKFold, 5 folds, 1 zone per fold)"
+  },
+  "spatial_warning": "sensor_node_id and field_zone are not stable physical locations (Results/Tables/spatial_group_decision.md); group results measure unseen sensor IDs / zone labels, not unseen places",
+  "fit_rule": "every transformer is fitted on the training rows of each fold only; test set never loaded"
+}
