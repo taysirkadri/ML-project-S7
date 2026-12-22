@@ -105,9 +105,13 @@ Checked {n_rows} rows across {n_sensors} sensors and {n_zones} zones.
 - Median majority-class share per sensor is {median_purity:.4f} vs global {majority_class:.4f}.
 
 ## Decision
-Do not run GroupKFold by `sensor_node_id` or `field_zone`. Neither represents a stable, independent physical location in this dataset.
+A reliable spatial GroupKFold (generalisation to unseen physical locations) is **not possible**: neither `sensor_node_id` nor `field_zone` represents a stable, independent physical location in this dataset.
 
-We will only use StratifiedKFold and TimeSeriesSplit for cross-validation.
+Step 11 still asks for GroupKFold by `sensor_node_id` and by `field_zone`, so both are **run with a warning** (5 folds each, `Data/splits_spatial.csv`). Their results are reported as generalisation to *unseen sensor IDs* and *unseen zone labels*, not to unseen places. Because sensor IDs and zones carry no location or class structure, these folds are expected to behave like random folds.
+
+## Limitations
+- No independent spatial unit exists, so the dataset cannot measure performance at a new field or station.
+- GroupKFold by `field_zone` has only 5 groups, so each fold holds out one zone.
 """
 
 with open("Results/Tables/spatial_group_decision.md", "w") as f:
