@@ -5,3 +5,4 @@ each_dev_row_validated_once_per_repeat,PASS,"per_repeat_nunique={1: 12702, 2: 12
 no_test_row_id_in_dev_or_gap,PASS,overlap=0
 temporal_train_precedes_val_by_48_rows,PASS,fold1: train_max<val_min=True gap=48; fold2: train_max<val_min=True gap=48; fold3: train_max<val_min=True gap=48; fold4: train_max<val_min=True gap=48; fold5: train_max<val_min=True gap=48
 stratified_class_props_within_0.01_of_dev,PASS,all within 0.01
+spatial_group_isolation,PASS,field_zone fold1: shared_groups=0; field_zone fold2: shared_groups=0; field_zone fold3: shared_groups=0; field_zone fold4: shared_groups=0; field_zone fold5: shared_groups=0; sensor_node_id fold1: shared_groups=0; sensor_node_id fold2: shared_groups=0; sensor_node_id fold3: shared_groups=0; sensor_node_id fold4: shared_groups=0; sensor_node_id fold5: shared_groups=0

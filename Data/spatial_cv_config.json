@@ -1,0 +1,16 @@
+{
+  "method": "GroupKFold",
+  "n_splits": 5,
+  "grouping_columns": [
+    "sensor_node_id",
+    "field_zone"
+  ],
+  "group_definition": {
+    "sensor_node_id": "30 sensor IDs; tests generalisation to unseen sensor IDs",
+    "field_zone": "5 zone labels; 1 zone per fold; tests generalisation to unseen zone labels"
+  },
+  "warning": "sensor IDs and zones are not stable physical locations (each sensor appears in all 5 zones and has a different coordinate on almost every row), so these folds do not measure generalisation to unseen places",
+  "n_dev_rows": 12702,
+  "target": "environmental_condition",
+  "dataset_version": "bf5f9dccde682d388b3eeab0d95c91538bbb4e8764df0764d72ad52574857d87"
+}

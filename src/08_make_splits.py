@@ -6,7 +6,7 @@ unless stated otherwise.
 import json
 
 import pandas as pd
-from sklearn.model_selection import RepeatedStratifiedKFold, TimeSeriesSplit
+from sklearn.model_selection import GroupKFold, RepeatedStratifiedKFold, TimeSeriesSplit
 
 TARGET = "environmental_condition"
 SEED = 42
@@ -42,7 +42,7 @@ def save_index(part_df, partition, path):
     out.to_csv(path, index=False)
 
 
-save_index(dev, "dev", "Data/dev_index.csv")
+save_index(dev, "development", "Data/dev_index.csv")
 save_index(gap, "gap", "Data/gap_index.csv")
 save_index(test, "test", "Data/test_index.csv")
 
@@ -61,6 +61,12 @@ summary = {
     "row_counts": {"dev": int(len(dev)), "gap": int(len(gap)), "test": int(len(test))},
     "dataset_sha256": manifest.get("source_version_sha256"),
     "dataset_sha256_source": "Data/dataset_manifest.json (source_version_sha256)",
+    "test_suitability": (
+        "The fixed test set is the latest period, so it matches the temporal objective (predict the future). "
+        "It is not a clean test for the random or spatial objectives: its rows come from the same 30 sensor IDs "
+        "and 5 zones as development, so it cannot measure generalisation to unseen sensors or zones. "
+        "Spatial generalisation is only estimated inside development with GroupKFold."
+    ),
 }
 with open("Data/split_summary.json", "w") as f:
     json.dump(summary, f, indent=2)
@@ -72,6 +78,12 @@ dev_sorted = dev.sort_values("timestamp").reset_index(drop=True)
 ids = dev_sorted["row_id"].values
 y = dev_sorted[TARGET].values
 ts_map = dev_sorted.set_index("row_id")["timestamp"]
+
+
+def with_proportion(rows, keys):
+    d = pd.DataFrame(rows)
+    d["proportion"] = (d["count"] / d.groupby(keys)["count"].transform("sum")).round(4)
+    return d
 
 
 def write_stratified(n_splits, n_repeats, csv_path, json_path, config_path, class_counts_path):
@@ -120,10 +132,12 @@ def write_stratified(n_splits, n_repeats, csv_path, json_path, config_path, clas
         with open(config_path, "w") as f:
             json.dump({
                 "n_splits": n_splits, "n_repeats": n_repeats, "random_state": SEED,
+                "random_seeds": "random_state=42 drives all repeats (RepeatedStratifiedKFold)",
                 "target": TARGET, "method": "RepeatedStratifiedKFold", "n_dev_rows": int(len(dev_sorted)),
+                "dataset_version": manifest.get("source_version_sha256"),
             }, f, indent=2)
     if class_counts_path:
-        pd.DataFrame(class_rows).to_csv(class_counts_path, index=False)
+        with_proportion(class_rows, ["repeat_id", "fold_id", "split"]).to_csv(class_counts_path, index=False)
     return len(rows)
 
 
@@ -194,16 +208,55 @@ with open("Data/temporal_cv_config.json", "w") as f:
     json.dump({
         "n_splits": 5, "gap": GAP, "method": "TimeSeriesSplit",
         "target": TARGET, "n_dev_rows": int(len(dev_sorted)),
+        "timestamp_column": "timestamp",
+        "ordering_rule": "development rows sorted by timestamp ascending; expanding training window",
+        "dataset_version": manifest.get("source_version_sha256"),
     }, f, indent=2)
 pd.DataFrame(ts_summary).to_csv("Results/Tables/temporal_fold_summary.csv", index=False)
-pd.DataFrame(ts_class_rows).to_csv("Results/Tables/temporal_class_counts.csv", index=False)
+with_proportion(ts_class_rows, ["fold_id", "split"]).to_csv("Results/Tables/temporal_class_counts.csv", index=False)
 
 # ---------------------------------------------------------------------------
-# Step 8: no spatial splits (see Results/Tables/spatial_group_decision.md)
+# Step 8: GroupKFold by sensor_node_id and by field_zone. Run with a warning:
+# these IDs are not stable physical locations (spatial_group_decision.md).
 # ---------------------------------------------------------------------------
+meta = pd.read_csv("Data/data_metadata.csv").set_index("row_id")
+sp_frames, sp_json = [], {}
+for col in ["sensor_node_id", "field_zone"]:
+    groups = meta.loc[ids, col].values
+    sp_json[col] = {}
+    for fold_id, (tr, va) in enumerate(GroupKFold(n_splits=5).split(ids, groups=groups), start=1):
+        for idx, split in ((tr, "train"), (va, "validation")):
+            sp_frames.append(pd.DataFrame({"grouping": col, "fold_id": fold_id, "row_id": ids[idx],
+                                           "group_id": groups[idx], "split": split}))
+        sp_json[col][f"fold_{fold_id}"] = {
+            "train_group_ids": sorted(str(g) for g in set(groups[tr])),
+            "validation_group_ids": sorted(str(g) for g in set(groups[va])),
+            "train_row_ids": [int(x) for x in ids[tr]],
+            "validation_row_ids": [int(x) for x in ids[va]],
+        }
+spatial = pd.concat(sp_frames, ignore_index=True)
+spatial.to_csv("Data/splits_spatial.csv", index=False)
+with open("Data/splits_spatial.json", "w") as f:
+    json.dump(sp_json, f, indent=2)
+with open("Data/spatial_cv_config.json", "w") as f:
+    json.dump({
+        "method": "GroupKFold", "n_splits": 5,
+        "grouping_columns": ["sensor_node_id", "field_zone"],
+        "group_definition": {
+            "sensor_node_id": "30 sensor IDs; tests generalisation to unseen sensor IDs",
+            "field_zone": "5 zone labels; 1 zone per fold; tests generalisation to unseen zone labels",
+        },
+        "warning": "sensor IDs and zones are not stable physical locations (each sensor appears in all 5 zones "
+                   "and has a different coordinate on almost every row), so these folds do not measure "
+                   "generalisation to unseen places",
+        "n_dev_rows": int(len(dev_sorted)),
+        "target": TARGET,
+        "dataset_version": manifest.get("source_version_sha256"),
+    }, f, indent=2)
 
 # Print only row counts.
 print(f"dev={len(dev)} gap={len(gap)} test={len(test)} total={n}")
 print(f"splits_stratified.csv rows={n_rows_strat} (10 folds x 3 repeats)")
 print(f"splits_stratified_5fold.csv rows={n_rows_strat_5fold} (5 folds x 1 repeat)")
 print(f"splits_temporal.csv rows={len(ts_rows)} (5 folds, gap=48)")
+print(f"splits_spatial.csv rows={len(spatial)} (5 folds x 2 groupings)")

@@ -76,5 +76,16 @@ for (r, f), g in class_counts.groupby(["repeat_id", "fold_id"]):
 add("stratified_class_props_within_0.01_of_dev", prop_ok,
     "; ".join(prop_details) if prop_details else "all within 0.01")
 
+# 7. spatial group isolation: no validation group appears in training in the same fold
+spatial = pd.read_csv("Data/splits_spatial.csv")
+iso_ok = True
+iso_details = []
+for (grouping, f), g in spatial.groupby(["grouping", "fold_id"]):
+    shared = set(g.loc[g["split"] == "train", "group_id"]) & set(g.loc[g["split"] == "validation", "group_id"])
+    if shared or set(g["row_id"]) & test_ids:
+        iso_ok = False
+    iso_details.append(f"{grouping} fold{f}: shared_groups={len(shared)}")
+add("spatial_group_isolation", iso_ok, "; ".join(iso_details))
+
 pd.DataFrame(results).to_csv("Results/Tables/split_checks.csv", index=False)
 print(f"\nSaved Results/Tables/split_checks.csv ({len(results)} checks)")

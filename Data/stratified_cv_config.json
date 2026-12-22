@@ -2,7 +2,9 @@
   "n_splits": 10,
   "n_repeats": 3,
   "random_state": 42,
+  "random_seeds": "random_state=42 drives all repeats (RepeatedStratifiedKFold)",
   "target": "environmental_condition",
   "method": "RepeatedStratifiedKFold",
-  "n_dev_rows": 12702
+  "n_dev_rows": 12702,
+  "dataset_version": "bf5f9dccde682d388b3eeab0d95c91538bbb4e8764df0764d72ad52574857d87"
 }

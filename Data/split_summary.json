@@ -26,5 +26,6 @@
     "test": 2250
   },
   "dataset_sha256": "bf5f9dccde682d388b3eeab0d95c91538bbb4e8764df0764d72ad52574857d87",
-  "dataset_sha256_source": "Data/dataset_manifest.json (source_version_sha256)"
+  "dataset_sha256_source": "Data/dataset_manifest.json (source_version_sha256)",
+  "test_suitability": "The fixed test set is the latest period, so it matches the temporal objective (predict the future). It is not a clean test for the random or spatial objectives: its rows come from the same 30 sensor IDs and 5 zones as development, so it cannot measure generalisation to unseen sensors or zones. Spatial generalisation is only estimated inside development with GroupKFold."
 }

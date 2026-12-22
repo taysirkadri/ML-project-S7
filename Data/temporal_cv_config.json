@@ -3,5 +3,8 @@
   "gap": 48,
   "method": "TimeSeriesSplit",
   "target": "environmental_condition",
-  "n_dev_rows": 12702
+  "n_dev_rows": 12702,
+  "timestamp_column": "timestamp",
+  "ordering_rule": "development rows sorted by timestamp ascending; expanding training window",
+  "dataset_version": "bf5f9dccde682d388b3eeab0d95c91538bbb4e8764df0764d72ad52574857d87"
 }
