@@ -1,65 +1,64 @@
-# Precision Agriculture Monitoring — Part 1 (Data Preparation & Diagnostics)
+# Precision Agriculture Monitoring — Part 1 (Phases 1–4)
 
-machine learning Mini-Project  
-**Task:** Multi-class classification of `environmental_condition` from IoT agricultural sensor data.  
-**Random seed:** `42` (fixed across all stochastic checks).
+Machine learning mini-project.
+**Task:** multi-class classification of `environmental_condition` (5 classes: Adverse, Dry_Stress, Heat_Stress, High_Humidity, Optimal) from IoT agricultural sensor data.
+**Assigned model:** Logistic Regression.
+**Random seed:** `42` everywhere.
 
-## Project Scope (Current Phase)
+## Contents
 
-This repository currently implements initial data auditing, target-leakage verification, deterministic cleaning, exploratory diagnostics, and spatial group validation:
+| Phase | What it does |
+|-------|--------------|
+| 1. Data preparation | Inspection, leakage audit (irrigation columns removed), deterministic cleaning with a permanent `row_id`, metadata separation, descriptive EDA |
+| 2. Temporal & spatial analysis | Time-axis regularity, sensor/zone diagnostics, ACF/PACF, ADF/KPSS/Ljung–Box, seasonality, target drift, lead–lag (±6 h) |
+| 3. Splits | Chronological development / 48-row gap / final test; Stratified K-Fold (10×3 and 5×1), TimeSeriesSplit (5 folds, gap 48), GroupKFold by sensor and by zone; leakage checks |
+| 4. Modelling | Temporal features; Logistic Regression in a leak-free Pipeline, 5 preprocessing configurations × 4 validation strategies |
 
-1. **Read-only inspection** of the raw dataset (schema, types, class distribution, missing values, duplicates, physical range checks, and timestamp regularity).
-2. **Target-leakage audit** verifying that irrigation variables act as post-label proxies for `environmental_condition`.
-3. **Deterministic cleaning** with permanent `row_id` tracking and metadata separation (no imputation, scaling, resampling, or feature selection applied yet).
-4. **Spatial diagnostics** assessing whether `sensor_node_id` or `field_zone` support valid `GroupKFold` cross-validation.
-5. **EDA plots** producing histograms, boxplots, Pearson/Spearman heatmaps, and PCA visualization.
+## Input data
+
+- Raw dataset: `Data/precision_agriculture_dataset.csv` (15 000 rows, 32 columns; never modified; SHA-256 stored in `Data/dataset_manifest.json`).
+- Target column: `environmental_condition`.
+- Timestamp column: `timestamp` (regular 30-minute series, 2024-01-01 → 2024-11-08).
 
 ## Setup
+
+Tested with **Python 3.13.5** on macOS.
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Execution Order
+## Execution order
 
-Run scripts from the project root in this exact order:
+Run every command from the project root (the folder containing this README), in this order:
 
-| Step | Script | Inputs | Outputs |
-|------|--------|--------|---------|
-| 1 | `python src/01_inspect.py` | `Data/precision_agriculture_dataset.csv` | `Results/Tables/data_quality_report.csv` |
-| 2 | `python src/02_leakage_check.py` | `Data/precision_agriculture_dataset.csv` | Console output (crosstabs, trees) |
-| 3 | `python src/03_clean.py` | `Data/precision_agriculture_dataset.csv` | `Data/data_clean.csv`, `Data/data_metadata.csv`, `Data/dataset_manifest.json`, `Data/Exploratory_Data.csv`, `Results/Tables/cleaning_decisions.csv`, `Results/Tables/class_distribution.csv`, `Results/Figures/class_distribution.png` |
-| 4 | `python src/04_spatial_diagnostics.py` | `Data/data_clean.csv`, `Data/data_metadata.csv` | `Results/Tables/spatial_diagnostics.csv`, `Results/Tables/sensor_zone_cross_tab.csv`, `Results/Tables/spatial_group_decision.md` |
-| 5 | `python src/05_eda_plots.py` | `Data/data_clean.csv` | `Results/Figures/histograms.png`, `boxplots.png`, `pearson_heatmap.png`, `spearman_heatmap.png`, `pca_plot.png` |
-| 6 | `python src/06_temporal_analysis.py` | `Data/data_clean.csv` | `Results/Tables/Exploratory_temporal.csv`, `Results/Figures/timestamp_checks.png`, `variables_over_time.png`, `acf_pacf.png`, `seasonality_mesure.png`, `date_per_hour.png`, `target_drift_mesure.png` |
-| 7 | `python src/07_lead_lag.py` | `Data/data_clean.csv`, `Data/data_metadata.csv` | `Results/Tables/lead_lag_analysis.csv`, `Results/Figures/lead_lag_plot.png` |
+| # | Command | Outputs |
+|---|---------|---------|
+| 1 | `python src/01_inspect.py` | `Results/Tables/data_quality_report.csv` |
+| 2 | `python src/02_leakage_check.py > Results/Tables/leakage_check.txt` | `Results/Tables/leakage_check.txt` (crosstabs, shallow trees) |
+| 3 | `python src/03_clean.py` | `Data/data_clean.csv`, `Data/data_metadata.csv`, `Data/dataset_manifest.json`, `Data/Exploratory_Data.csv`, `Results/Tables/cleaning_decisions.csv`, `Results/Tables/class_distribution.csv`, `Results/Figures/class_distribution.png` |
+| 4 | `python src/04_spatial_diagnostics.py` | `Results/Tables/spatial_diagnostics.csv`, `sensor_zone_cross_tab.csv`, `spatial_group_decision.md` |
+| 5 | `python src/05_eda_plots.py` | `Results/Figures/histograms.png`, `boxplots.png`, `pearson_heatmap.png`, `spearman_heatmap.png`, `pca_plot.png` |
+| 6 | `python src/05b_eda_tables.py` | `Results/Tables/vif.csv`, `high_correlations.csv`, `outliers.csv`, `class_separability.csv`, `silhouette_per_class.csv`, `categorical_counts.csv`, `Results/Figures/categorical_barplots.png` |
+| 7 | `python src/06_temporal_analysis.py` | `Results/Tables/Exploratory_temporal.csv`, `Results/Figures/timestamp_checks.png`, `variables_over_time.png`, `acf_pacf.png`, `seasonality_mesure.png`, `date_per_hour.png`, `target_drift_mesure.png` |
+| 8 | `python src/07_lead_lag.py` | `Results/Tables/lead_lag_analysis.csv`, `Results/Figures/lead_lag_plot.png` |
+| 9 | `python src/08_make_splits.py` | `Data/dev_index.csv`, `gap_index.csv`, `test_index.csv`, `split_summary.json`, `splits_stratified.csv/.json`, `splits_stratified_5fold.csv`, `stratified_cv_config.json`, `splits_temporal.csv/.json`, `temporal_cv_config.json`, `splits_spatial.csv/.json`, `spatial_cv_config.json`, `Results/Tables/stratified_class_counts.csv`, `temporal_fold_summary.csv`, `temporal_class_counts.csv` |
+| 10 | `python src/09_check_splits.py` | `Results/Tables/split_checks.csv` (7 mandatory leakage checks) |
+| 11 | `python src/temporal_features.py` | `Data/temporal_features.csv`, `Data/temporal_feature_manifest.json` |
+| 12 | `python src/10_cross_validation.py` | `Data/experiment_config.json`, `Results/Tables/fold_metrics.csv`, `fold_predictions.csv`, `compare_cv_results.csv`, `Results/Figures/confusion_matrix.png`, `cv_results_comparison.png` (~1–2 min) |
 
-> **Note:** Scripts must be run from the project root.
+The final test set (`Data/test_index.csv`) is held out and is not used in Part 1.
 
-## Repository Structure
+## Repository structure
 
 ```text
-project/
-├── Data/
-│   ├── precision_agriculture_dataset.csv   # Raw dataset (read-only, unmodified)
-│   ├── data_clean.csv                      # Cleaned dataset (row_id, timestamp, target, 23 predictors)
-│   ├── data_metadata.csv                   # Audit metadata (row_id, sensor_node_id, field_zone, lat, lon)
-│   ├── dataset_manifest.json               # Dataset schema, counts, and cleaning manifest
-│   └── Exploratory_Data.csv                # Numeric summary statistics (skew, kurtosis, quartiles)
-├── src/
-│   ├── 01_inspect.py                       # Raw data quality audit
-│   ├── 02_leakage_check.py                 # Crosstabs and shallow trees for leakage verification
-│   ├── 03_clean.py                         # Deterministic cleaning and manifest generation
-│   ├── 04_spatial_diagnostics.py           # Sensor/zone stability and overlap analysis
-│   ├── 05_eda_plots.py                     # EDA figures: histograms, boxplots, heatmaps, PCA
-│   ├── 06_temporal_analysis.py             # Phase 2 Steps 1 & 3: time axis, ACF/PACF, ADF/KPSS/Ljung-Box, seasonality, drift
-│   └── 07_lead_lag.py                      # Phase 2 Step 4: cross-correlation within ±6 h
+ML-project-S7/
+├── README.md
+├── requirements.txt
+├── src/               # All scripts, run in the order above
+├── Data/              # Raw data, cleaned data, metadata, manifests, split indices, configs (CSV/JSON)
 ├── Results/
-│   ├── Figures/                            # Class distribution, histograms, boxplots, heatmaps, PCA
-│   └── Tables/                             # Quality report, cleaning decisions, spatial diagnostics
-├── docs/                                   # Project notes, journal, and open questions
-├── Report/                                 # Technical report (to be added)
-├── Presentation/                           # Slides (to be added)
-├── requirements.txt                        # Python dependencies
-└── README.md
+│   ├── Figures/       # All generated figures (PNG)
+│   └── Tables/        # Diagnostics, checks and evaluation CSVs
+└── docs/              # Assignment text, journal, open questions (not submitted)
 ```
