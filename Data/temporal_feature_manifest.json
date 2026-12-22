@@ -1,0 +1,51 @@
+{
+  "script": "src/temporal_features.py",
+  "output": "Data/temporal_features.csv",
+  "source": "Data/data_clean.csv",
+  "order": "rows sorted by timestamp (regular 30-min series, one row per timestamp)",
+  "formulas": {
+    "hour_sin": "sin(2*pi*hour/24), hour includes minutes (e.g. 13.5)",
+    "hour_cos": "cos(2*pi*hour/24)",
+    "<var>_lag_1": "value of <var> one step (30 min) earlier",
+    "<var>_lag_2": "value of <var> two steps (60 min) earlier",
+    "<var>_roll_mean_3h": "mean of <var> over the 6 previous steps (t-1..t-6), current row excluded"
+  },
+  "source_columns": [
+    "air_temperature_c",
+    "relative_humidity_pct",
+    "soil_temperature_c",
+    "solar_radiation_w_m2",
+    "light_intensity_lux",
+    "leaf_wetness_pct",
+    "evapotranspiration_mm"
+  ],
+  "selection_rule": "lag-1 autocorrelation > 0.1, computed on development rows only",
+  "lag1_autocorrelation_dev": {
+    "air_temperature_c": 0.84,
+    "relative_humidity_pct": 0.685,
+    "soil_temperature_c": 0.78,
+    "soil_moisture_pct": -0.004,
+    "soil_ph": 0.008,
+    "soil_ec_ds_m": -0.001,
+    "nitrogen_mg_kg": 0.008,
+    "phosphorus_mg_kg": 0.007,
+    "potassium_mg_kg": -0.01,
+    "atmospheric_pressure_hpa": -0.011,
+    "solar_radiation_w_m2": 0.922,
+    "light_intensity_lux": 0.902,
+    "wind_speed_m_s": 0.012,
+    "wind_direction_deg": 0.001,
+    "rainfall_mm": 0.001,
+    "leaf_wetness_pct": 0.281,
+    "co2_ppm": 0.01,
+    "evapotranspiration_mm": 0.937,
+    "battery_level_pct": -0.002,
+    "signal_strength_dbm": -0.013
+  },
+  "lag_direction": "past only (shift > 0); no future values, target never used",
+  "grouping_by_sensor": false,
+  "grouping_reason": "each row comes from an effectively random sensor; previous reading of the same sensor is irregular in time and correlates ~0.04 (Results/Tables/lead_lag_analysis.csv), so lags use the global chronological series",
+  "boundary_handling": "first 2 rows have no lag_2 and first 6 rows no rolling mean (NaN); they are filled by the median imputer fitted on each training fold",
+  "availability_assumption": "at prediction time t, all sensor readings up to t-1 are already received; lags of validation/test rows may use earlier rows from other partitions because those are past measurements, never labels",
+  "n_features": 23
+}
